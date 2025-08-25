@@ -1,6 +1,43 @@
-<flowise-fullchatbot></flowise-fullchatbot>
+<!-- Full-page, mobile-first Flowise chat -->
+<!doctype html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8" />
+    <!-- Dôležité pre mobilnú responzivitu a notch -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AI Poradca</title>
+    <style>
+        /* Základ: nech sa nič „nezväčšuje“ mimo šírku a celé okno je využité */
+        html, body {
+            padding: 0;
+            margin: 0;
+            height: 100%;
+            width: 100%;
+            -webkit-text-size-adjust: 100%;
+        }
+        body {
+            min-height: 100dvh; /* opravuje 100vh na iOS */
+            background: #ffffff;
+            overscroll-behavior-y: contain; /* menej „gumové“ skrolovanie pri vkladaní súboru */
+        }
+        flowise-fullchatbot, #app {
+            display: block;
+            height: 100dvh;  /* plná výška obrazovky vrátane iOS */
+            width: 100vw;
+        }
+    </style>
+</head>
+
+<body>
+<div id="app">
+    <flowise-fullchatbot></flowise-fullchatbot>
+</div>
+
 <script type="module">
     import Chatbot from "https://cdn.jsdelivr.net/npm/flowise-embed/dist/web.js"
+
+    const user_avatar_URL = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7Jf7L1uLyKL81OhzN2fk-x0OSKXABNLEZYg&s'
+
     Chatbot.initFull({
         chatflowid: "3bf39276-c12e-4e5a-b0ef-4cc370d052b6",
         apiHost: "https://admin.dev.reblox.sk",
@@ -12,87 +49,171 @@
         },
         theme: {
             button: {
-                backgroundColor: '#3B81F6',
-                right: 20,
-                bottom: 20,
+                backgroundColor: 'white',
+                right: 16,         // menšie odsadenie na mobiloch
+                bottom: 16,
                 size: 48,
                 dragAndDrop: true,
-                iconColor: 'white',
-                customIconSrc: 'https://raw.githubusercontent.com/walkxcode/dashboard-icons/main/svg/google-messages.svg',
+                iconColor: '#afca05',
+                customIconSrc: 'https://static.vecteezy.com/system/resources/thumbnails/026/976/736/small_2x/3d-icon-avatar-woman-illustration-of-smiling-happy-girl-cartoon-close-up-portrait-people-of-standing-teenager-on-isolated-on-transparent-background-generative-ai-png.png',
                 autoWindowOpen: {
                     autoOpen: true,
                     openDelay: 2,
-                    autoOpenOnMobile: false
+                    autoOpenOnMobile: true   // otvorí sa aj na mobile (možno zlepšiť konverziu)
                 }
             },
-            tooltip: {
-                showTooltip: true,
-                tooltipMessage: 'Hi There 👋!',
-                tooltipBackgroundColor: 'black',
-                tooltipTextColor: 'white',
-                tooltipFontSize: 16
-            },
-            customCSS: ``,
+
+            /* Shadow-DOM CSS pre okno chatu */
+            customCSS: `
+            /* Reset a bezpečné limity */
+            * { box-sizing: border-box; }
+            img, video { max-width: 100%; height: auto; }
+
+            /* Úplná šírka/výška pre full-chat kontajner */
+            :host, .chatbot-container {
+              width: 100vw !important;
+              height: 100dvh !important;
+              max-width: 100vw !important;
+              max-height: 100dvh !important;
+              padding-bottom: env(safe-area-inset-bottom);
+              padding-top: env(safe-area-inset-top);
+            }
+
+            /* Hlavička prilepená hore, vstup prilepený dole, obsah scrollovateľný */
+            .chatbot-container .sticky.top-0,
+            .chatbot-container [class*="chat-header"] {
+              position: sticky; top: 0; z-index: 20; background: #ffffffE6; backdrop-filter: saturate(180%) blur(6px);
+            }
+            .chatbot-container [class*="chat-input"],
+            .chatbot-container [class*="footer"] {
+              position: sticky; bottom: 0; z-index: 20; background: #ffffffE6; backdrop-filter: saturate(180%) blur(6px);
+              padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+            }
+
+            /* Telo chatu: nech má priestor medzi headerom a inputom */
+            .chatbot-container [class*="chat-body"],
+            .chatbot-container [class*="messages"],
+            .chatbot-container [class*="chat-history"] {
+              overflow-y: auto !important;
+              -webkit-overflow-scrolling: touch;
+              max-height: calc(100dvh - 120px); /* rezerva, doladíme nižšie pre mobil */
+            }
+
+            /* Avatar úpravy (podľa tvojho pôvodného kódu) */
+            div[class*="px-5"][class*="items-center"] { display: none !important; }
+
+            .chatbot-container figure.rounded-full.w-10.h-10 {
+              border-radius: 0 !important;
+              width: auto !important; height: auto !important;
+            }
+            .chatbot-container figure img.rounded-full.object-cover {
+              border-radius: 0 !important;
+              width: auto !important; height: auto !important;
+              max-height: 40px !important; object-fit: contain !important;
+            }
+
+            /* Bubliny: zabrániť pretečeniu na malých displejoch */
+            .chatbot-container [class*="botMessage"],
+            .chatbot-container [class*="userMessage"] {
+              max-width: 92vw; word-wrap: break-word; overflow-wrap: anywhere;
+            }
+
+            /* Vstup a tlačidlá – dotykovo prívetivé */
+            .chatbot-container textarea,
+            .chatbot-container input[type="text"] {
+              min-height: 44px; font-size: 16px; /* 16px eliminuje iOS zoom */
+            }
+            .chatbot-container button {
+              min-height: 44px; min-width: 44px;
+            }
+
+            /* Menšie paddingy a fonty na malých displejoch */
+            @media (max-width: 480px) {
+              .chatbot-container {
+                border-radius: 0 !important;
+              }
+              [class*="chat-header"] h1, [class*="chat-header"] h2, [class*="chat-header"] h3 {
+                font-size: 16px !important; line-height: 1.2;
+              }
+              .chatbot-container [class*="chat-body"],
+              .chatbot-container [class*="messages"],
+              .chatbot-container [class*="chat-history"] {
+                max-height: calc(100dvh - 170px); /* viac miesta pre hlavičku + input */
+                padding-left: 10px; padding-right: 10px;
+              }
+              .chatbot-container [class*="botMessage"],
+              .chatbot-container [class*="userMessage"] {
+                max-width: 94vw;
+              }
+              /* Zmenšené okraje bublín */
+              .chatbot-container [class*="p-6"] { padding: 12px !important; }
+            }
+
+            /* Extra: prispôsobenie scrollbar-u (neutrálny vzhľad) */
+            .chatbot-container ::-webkit-scrollbar { width: 8px; }
+            .chatbot-container ::-webkit-scrollbar-thumb { border-radius: 8px; background: #e1e4e8; }
+          `,
+
             chatWindow: {
                 showTitle: true,
                 showAgentMessages: false,
-                title: 'Flowise Bot',
-                titleAvatarSrc: 'https://raw.githubusercontent.com/walkxcode/dashboard-icons/main/svg/google-messages.svg',
-                welcomeMessage: 'Ahoj! Som Sabrina, tvoja parťáka do sveta zoznamovania.\n' +
-                    '\n' +
-                    'Som tu na to, aby som ti ukázala, že spoznávanie ľudí je zábavná hra. Spolu nájdeme odvahu a prekonáme akýkoľvek strach.',
-                errorMessage: 'This is a custom error message',
+                title: 'AI Poradca (BETA 1 - Skúšobná verzia)',
+                titleAvatarSrc: 'https://lorenz.sk/wp-content/uploads/2021/02/Lorenz-logo.png',
+                welcomeMessage: '👋 Ahoj, ako ti pomôžem?',
+                errorMessage: 'Ľutujeme, nastala chyba. Skúste to prosím neskôr.',
                 backgroundColor: '#ffffff',
                 backgroundImage: 'enter image path or link',
-                height: '100%',
-                width: '100%',
-                fontSize: 16,
-                starterPrompts: [
 
-                ],
+                /* Kľúčové: nech sa okno prispôsobí obrazovke */
+                height: '100dvh',
+                width: '100vw',
+
+                /* Čitateľné defaulty; na mobile ich doladí @media blok vyššie */
+                fontSize: 16,
+
+                starterPrompts: [],
                 starterPromptFontSize: 15,
                 clearChatOnReload: false,
-                sourceDocsTitle: 'Sources:',
+                sourceDocsTitle: 'Zdroje: ',
                 renderHTML: true,
+
                 botMessage: {
-                    backgroundColor: '#f7f8ff',
+                    backgroundColor: '#f8f9fa',
                     textColor: '#303235',
-                    showAvatar: true,
-                    avatarSrc: 'https://raw.githubusercontent.com/zahidkhawaja/langchain-chat-nextjs/main/public/parroticon.png'
+                    showAvatar: false,
+                    avatarSrc: 'https://img.freepik.com/premium-photo/simplistic-avatar-design-featuring-flatstyle-profile-icon-user-representation-perfect_1283595-13136.jpg'
                 },
                 userMessage: {
-                    backgroundColor: '#3B81F6',
-                    textColor: '#ffffff',
-                    showAvatar: true,
-                    avatarSrc: 'https://raw.githubusercontent.com/zahidkhawaja/langchain-chat-nextjs/main/public/usericon.png'
+                    backgroundColor: '#ffffff',
+                    textColor: '#6c757d',
+                    showAvatar: false,
+                    avatarSrc: ''
                 },
                 textInput: {
-                    placeholder: 'Type your question',
+                    fileTypes: ['image/*', 'application/pdf'],
+                    placeholder: 'Spýtajte sa tu',
                     backgroundColor: '#ffffff',
                     textColor: '#303235',
-                    sendButtonColor: '#3B81F6',
-                    maxChars: 200,
-                    maxCharsWarningMessage: 'You exceeded the characters limit. Please input less than 50 characters.',
+                    sendButtonColor: '#afca05',
+                    maxChars: 300,
+                    maxCharsWarningMessage: 'Prekročili ste limit znakov. Zadajte menej ako 300 znakov.',
                     autoFocus: true,
                     sendMessageSound: true,
                     sendSoundLocation: 'send_message.mp3',
                     receiveMessageSound: true,
                     receiveSoundLocation: 'receive_message.mp3'
                 },
-                feedback: {
-                    color: '#303235'
-                },
-                dateTimeToggle: {
-                    date: true,
-                    time: true
-                },
+                feedback: { color: '#0056b3' },
+                dateTimeToggle: { date: true, time: true },
                 footer: {
                     textColor: '#303235',
                     text: 'Powered by',
-                    company: 'Flowise',
-                    companyLink: 'https://flowiseai.com'
+                    company: 'Reblox.sk',
+                    companyLink: 'https://reblox.sk/'
                 }
             }
         }
     })
 </script>
+</body>
+</html>
