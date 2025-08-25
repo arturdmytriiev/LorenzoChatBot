@@ -1,13 +1,11 @@
-<!-- Full-page, mobile-first Flowise chat -->
+
 <!doctype html>
 <html lang="sk">
 <head>
     <meta charset="UTF-8" />
-    <!-- Dôležité pre mobilnú responzivitu a notch -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>AI Poradca</title>
     <style>
-        /* Základ: nech sa nič „nezväčšuje“ mimo šírku a celé okno je využité */
         html, body {
             padding: 0;
             margin: 0;
@@ -16,13 +14,13 @@
             -webkit-text-size-adjust: 100%;
         }
         body {
-            min-height: 100dvh; /* opravuje 100vh na iOS */
+            min-height: 100dvh;
             background: #ffffff;
-            overscroll-behavior-y: contain; /* menej „gumové“ skrolovanie pri vkladaní súboru */
+            overscroll-behavior-y: contain;
         }
         flowise-fullchatbot, #app {
             display: block;
-            height: 100dvh;  /* plná výška obrazovky vrátane iOS */
+            height: 100dvh;
             width: 100vw;
         }
     </style>
@@ -50,7 +48,7 @@
         theme: {
             button: {
                 backgroundColor: 'white',
-                right: 16,         // menšie odsadenie na mobiloch
+                right: 16,
                 bottom: 16,
                 size: 48,
                 dragAndDrop: true,
@@ -59,11 +57,11 @@
                 autoWindowOpen: {
                     autoOpen: true,
                     openDelay: 2,
-                    autoOpenOnMobile: true   // otvorí sa aj na mobile (možno zlepšiť konverziu)
+                    autoOpenOnMobile: true
                 }
             },
 
-            /* Shadow-DOM CSS pre okno chatu */
+
             customCSS: `
             /* Reset a bezpečné limity */
             * { box-sizing: border-box; }
@@ -79,7 +77,7 @@
               padding-top: env(safe-area-inset-top);
             }
 
-            /* Hlavička prilepená hore, vstup prilepený dole, obsah scrollovateľný */
+
             .chatbot-container .sticky.top-0,
             .chatbot-container [class*="chat-header"] {
               position: sticky; top: 0; z-index: 20; background: #ffffffE6; backdrop-filter: saturate(180%) blur(6px);
@@ -90,16 +88,16 @@
               padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
             }
 
-            /* Telo chatu: nech má priestor medzi headerom a inputom */
+
             .chatbot-container [class*="chat-body"],
             .chatbot-container [class*="messages"],
             .chatbot-container [class*="chat-history"] {
               overflow-y: auto !important;
               -webkit-overflow-scrolling: touch;
-              max-height: calc(100dvh - 120px); /* rezerva, doladíme nižšie pre mobil */
+              max-height: calc(100dvh - 120px);
             }
 
-            /* Avatar úpravy (podľa tvojho pôvodného kódu) */
+
             div[class*="px-5"][class*="items-center"] { display: none !important; }
 
             .chatbot-container figure.rounded-full.w-10.h-10 {
@@ -112,22 +110,22 @@
               max-height: 40px !important; object-fit: contain !important;
             }
 
-            /* Bubliny: zabrániť pretečeniu na malých displejoch */
+
             .chatbot-container [class*="botMessage"],
             .chatbot-container [class*="userMessage"] {
               max-width: 92vw; word-wrap: break-word; overflow-wrap: anywhere;
             }
 
-            /* Vstup a tlačidlá – dotykovo prívetivé */
+
             .chatbot-container textarea,
             .chatbot-container input[type="text"] {
-              min-height: 44px; font-size: 16px; /* 16px eliminuje iOS zoom */
+              min-height: 44px; font-size: 16px;
             }
             .chatbot-container button {
               min-height: 44px; min-width: 44px;
             }
 
-            /* Menšie paddingy a fonty na malých displejoch */
+
             @media (max-width: 480px) {
               .chatbot-container {
                 border-radius: 0 !important;
@@ -138,18 +136,18 @@
               .chatbot-container [class*="chat-body"],
               .chatbot-container [class*="messages"],
               .chatbot-container [class*="chat-history"] {
-                max-height: calc(100dvh - 170px); /* viac miesta pre hlavičku + input */
+                max-height: calc(100dvh - 170px);
                 padding-left: 10px; padding-right: 10px;
               }
               .chatbot-container [class*="botMessage"],
               .chatbot-container [class*="userMessage"] {
                 max-width: 94vw;
               }
-              /* Zmenšené okraje bublín */
+
               .chatbot-container [class*="p-6"] { padding: 12px !important; }
             }
 
-            /* Extra: prispôsobenie scrollbar-u (neutrálny vzhľad) */
+
             .chatbot-container ::-webkit-scrollbar { width: 8px; }
             .chatbot-container ::-webkit-scrollbar-thumb { border-radius: 8px; background: #e1e4e8; }
           `,
@@ -157,18 +155,16 @@
             chatWindow: {
                 showTitle: true,
                 showAgentMessages: false,
-                title: 'AI Poradca (BETA 1 - Skúšobná verzia)',
+                title: 'AI Poradca (Sabrina) (BETA 2 - 25.08.2025)',
                 titleAvatarSrc: 'https://lorenz.sk/wp-content/uploads/2021/02/Lorenz-logo.png',
                 welcomeMessage: '👋 Ahoj, ako ti pomôžem?',
                 errorMessage: 'Ľutujeme, nastala chyba. Skúste to prosím neskôr.',
                 backgroundColor: '#ffffff',
                 backgroundImage: 'enter image path or link',
 
-                /* Kľúčové: nech sa okno prispôsobí obrazovke */
                 height: '100dvh',
                 width: '100vw',
 
-                /* Čitateľné defaulty; na mobile ich doladí @media blok vyššie */
                 fontSize: 16,
 
                 starterPrompts: [],
